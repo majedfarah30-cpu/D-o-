@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الاختبار التفاعلي في الأحاديث النبوية المرفوعة</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #34495e;
+            --bg-color: #f4f6f7;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --correct-color: #27ae60;
+            --wrong-color: #c0392b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .description {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 15px;
+        }
+
+        .quiz-form {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .question-card {
+            background-color: #fafbfc;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .question-text {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background-color: #ffffff;
+            border: 1px solid #d1d8e0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 15px;
+        }
+
+        .option-label:hover {
+            background-color: #f1f2f6;
+            border-color: #a5b1c2;
+        }
+
+        .option-label input[type="radio"] {
+            margin-left: 12px;
+            accent-color: var(--primary-color);
+            transform: scale(1.1);
+        }
+
+        .submit-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 20px;
+            align-self: center;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--accent-color);
+        }
+
+        /* قسم النتائج والمراجعة */
+        #result-section {
+            display: none;
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #eef2f7;
+            border-radius: 8px;
+        }
+
+        .score-display {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        /* تنسيقات المراجعة النهائية للألوان المطلوبة */
+        .correct-answer-review {
+            background-color: rgba(39, 174, 96, 0.15) !important;
+            border: 2px solid var(--correct-color) !important;
+            color: var(--correct-color) !important;
+            font-weight: bold;
+        }
+
+        .wrong-answer-review {
+            background-color: rgba(192, 57, 43, 0.15) !important;
+            border: 2px solid var(--wrong-color) !important;
+            color: var(--wrong-color) !important;
+            font-weight: bold;
+        }
+
+        .disabled-click {
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>مستودع السنّة: اختبار الأحاديث المرفوعة الصحيحة</h1>
+    <div class="description">أسئلة تفاعلية مستنبطة من أحاديث متن "المئتان مما اتفق عليه الشيخان" (الصفحات 1-20)</div>
+    
+    <form id="quizForm" class="quiz-form" onsubmit="calculateResult(event)">
+        <div id="questionsContainer"></div>
+        <button type="submit" class="submit-btn" id="submitBtn">إنهاء الاختبار وعرض النتيجة</button>
+    </form>
+
+    <div id="result-section">
+        <div class="score-display" id="scoreDisplay"></div>
+        <p style="font-weight: bold; color: #555;">تم تفعيل مراجعة الإجابات بالأسفل: (الإجابة الصحيحة بالأخضر، والخاطئة بالأحمر)</p>
+    </div>
+</div>
+
+<script>
+    // مصفوفة البيانات التي تحتوي على نص حديث الرسول ﷺ الخالص المتضمن بالصفحات 1-20
+    const quizData = [
+        {
+            id: 1,
+            question: "أكمل الحديث الشريف المرفوع: قال ﷺ: «إِنَّ كَذِبًا عليّ ليس ككذب على أحدٍ، مَن كَذَبَ عليَّ مُتعمِّدًا...»",
+            options: [
+                "فقد عصى الله ورسوله",
+                "فليتبوَّأ مَقعدَهُ مِنَ النار",
+                "لم يشم رائحة الجنة",
+                "فليس منا ولا ينظر الله إليه"
+            ],
+            correct: 1
+        },
+        {
+            id: 2,
+            question: "سُئل رسول الله ﷺ عن الإسلام فقال: «خمس صلوات في اليوم والليلة»، فقال السائل: هل عليّ غيرها؟ قال ﷺ:",
+            options: [
+                "لا، إِلَّا أَنْ تَطَوَّعَ",
+                "نعم، السنن الرواتب وعاشوراء",
+                "نعم، قيام الليل وصلاة الوتر",
+                "عليك بالنوافل ترفعك درجات"
+            ],
+            correct: 0
+        },
+        {
+            id: 3,
+            question: "عن النبِيِّ ﷺ أنه بَعَثَ مُعاذًا إِلَى الْيَمَنِ فَقَالَ له: «اتَّقِ دَعْوَةَ الْمَظْلُومِ، فَإِنَّهَا...»",
+            options: [
+                "تُهلك الظالم في الدنيا والآخرة",
+                "تفتح لها أبواب السماوات العُلا",
+                "لَيْسَ بَيْنَهَا وَبَيْنَ اللَّهِ حِجَابٌ",
+                "تستجاب ولو بعد حين"
+            ],
+            correct: 2
+        },
+        {
+            id: 4,
+            question: "قال النَّبِيُّ ﷺ في بيان شعب الإيمان وروافده: «الإِيمَانُ بِضْعٌ وَسِتُّونَ شُعْبَةَ، وَ... شُعْبَةٌ مِنَ الإِيمَانِ»",
+            options: [
+                "الصبر",
+                "الحياء",
+                "الأمانة",
+                "الصدق"
+            ],
+            correct: 1
+        },
+        {
+            id: 5,
+            question: "سأل الصحابة رسول الله ﷺ: أَيُّ الإِسْلامِ أَفْضَلُ؟ فَقَالَ ﷺ:",
+            options: [
+                "مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ",
+                "مَنْ أطعم الطعام وصلى بالليل والناس نيام",
+                "مَنْ جاهد في سبيل الله بنفسه وماله",
+                "مَنْ أقام الصلاة وآتى الزكاة وحج البيت"
+            ],
+            correct: 0
+        },
+        {
+            id: 6,
+            question: "قال النَّبِيُّ ﷺ محذراً ومشدداً: «مَن ادَّعَى إِلى غَيْرِ أَبِيهِ وَهُوَ يَعْلَمُ أَنَّهُ غَيْرُ أَبِيهِ فَالْجَنَّةُ عَلَيْهِ...»",
+            options: [
+                "بعيدة مسيرة عام",
+                "مؤخرة حتى يُحاسب",
+                "حَرامٌ",
+                "لا يدخلها مع الأولين"
+            ],
+            correct: 2
+        },
+        {
+            id: 7,
+            question: "من السبع الموبقات التي ذكرها النبي ﷺ في قوله: «اجْتَنِبُوا السَّبْعَ الْمُوبِقاتِ»:",
+            options: [
+                "الشرك بالله، والسحر، وقتل النفس التي حرم الله إلا بالحق، وأكل الربا، وأكل مال اليتيم، والتولي يوم الزحف، وقذف المحصنات",
+                "الربا، والسرقة، والزنا، وعقوق الوالدين، وشهادة الزور، وشرب الخمر، والفرار من الزحف",
+                "الكذب، والغيبة، والنميمة، وخيانة الأمانة، وإخلاف الوعد، والفجور في الخصومة",
+                "الظلم، والبغي، وقطيعة الرحم، ومنع الزكاة، والغش في المعاملات، والكبر، والرياء"
+            ],
+            correct: 0
+        },
+        {
+            id: 8,
+            question: "قال النَّبِيُّ ﷺ ناهياً عن بعض أفعال الجاهلية عند المصائب: «لَيْسَ مِنَّا مَنْ ضَرَبَ الْخُدُودَ، وَ...»",
+            options: [
+                "رفع الصوت بالبكاء والنوح",
+                "شَقَّ الْجُيُوبَ، وَدَعَا بِدَعْوى الْجَاهِلِيَّةِ",
+                "سخط على قضاء الله وقدره",
+                "حلق الرأس وسأل الموت"
+            ],
+            correct: 1
+        },
+        {
+            id: 9,
+            question: "قال سَمِعْتُ النَّبِيَّ ﷺ يَقُولُ في الدفاع عن الممتلكات الشخصية: «مَنْ قُتِلَ دُونَ مَالِهِ فَهُوَ...»",
+            options: [
+                "مظلوم وله الجنة",
+                "شَهِيدٌ",
+                "مأجور عند ربه",
+                "في ذمة الله وحفظه"
+            ],
+            correct: 1
+        },
+        {
+            id: 10,
+            question: "قال رَسُولُ اللَّهِ ﷺ في فضل إتقان الطهارة والصلاة: «مَنْ تَوَضَّأَ نَحْوَ وُضُوئِي هَذَا ثُمَّ صَلَّى رَكْعَتَيْنِ لَا يُحَدِّثُ فِيهِمَا نَفْسَهُ...»",
+            options: [
+                "كتب الله له بيتًا في الجنة",
+                "حرم الله جسده على النار",
+                "غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ",
+                "تقبل الله منه سائر عمله"
+            ],
+            correct: 2
+        }
+    ];
+
+    // بناء الأسئلة ديناميكياً داخل الصفحة عند تحميلها
+    function initQuiz() {
+        const container = document.getElementById('questionsContainer');
+        quizData.forEach((q, qIndex) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `q-card-${qIndex}`;
+
+            const qText = document.createElement('div');
+            qText.className = 'question-text';
+            qText.innerText = `${qIndex + 1}. ${q.question}`;
+            card.appendChild(qText);
+
+            const optionsContainer = document.createElement('div');
+            optionsContainer.className = 'options-container';
+
+            q.options.forEach((opt, optIndex) => {
+                const label = document.createElement('label');
+                label.className = 'option-label';
+                label.id = `label-${qIndex}-${optIndex}`;
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = `question-${qIndex}`;
+                radio.value = optIndex;
+                radio.required = true; // إجبار المستخدم على حل جميع الأسئلة قبل الإرسال
+
+                label.appendChild(radio);
+                label.appendChild(document.createTextNode(opt));
+                optionsContainer.appendChild(label);
+            });
+
+            card.appendChild(optionsContainer);
+            container.appendChild(card);
+        });
+    }
+
+    // حساب النتيجة ومراجعة الإجابات فور الضغط على زر الحساب
+    function calculateResult(event) {
+        event.preventDefault(); // منع إعادة تحميل الصفحة
+
+        let correctCount = 0;
+
+        quizData.forEach((q, qIndex) => {
+            const selectedOpt = document.querySelector(`input[name="question-${qIndex}"]:checked`);
+            const selectedValue = parseInt(selectedOpt.value);
+
+            // تجميد خيارات الراديو لمنع التعديل بعد ظهور النتيجة
+            const options = document.querySelectorAll(`input[name="question-${qIndex}"]`);
+            options.forEach(opt => opt.disabled = true);
+            
+            // إضافة خاصية تمنع الضغط على الحقول بالكامل للمراجعة
+            const card = document.getElementById(`q-card-${qIndex}`);
+            card.classList.add('disabled-click');
+
+            // مراجعة تفاعلية ملونة:
+            if (selectedValue === q.correct) {
+                correctCount++;
+                // تلوين الإجابة الصحيحة باللون الأخضر
+                document.getElementById(`label-${qIndex}-${selectedValue}`).classList.add('correct-answer-review');
+            } else {
+                // تلوين الإجابة الخاطئة التي اختارها المستخدم باللون الأحمر
+                document.getElementById(`label-${qIndex}-${selectedValue}`).classList.add('wrong-answer-review');
+                // إبراز وتلوين الإجابة الصحيحة الحقيقية باللون الأخضر ليعرفها المستخدم
+                document.getElementById(`label-${qIndex}-${q.correct}`).classList.add('correct-answer-review');
+            }
+        });
+
+        // النتيجة من 100
+        const finalScore = (correctCount / quizData.length) * 100;
+
+        // إظهار قسم النتيجة وتحديث النص
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        scoreDisplay.innerText = `درجتك النهائية هي: ${finalScore} / 100`;
+
+        const resultSection = document.getElementById('result-section');
+        resultSection.style.display = 'block';
+
+        // إخفاء زر الإرسال بعد إكمال الاختبار
+        document.getElementById('submitBtn').style.display = 'none';
+
+        // تمرير الصفحة تلقائياً إلى الأعلى لرؤية النتيجة أولاً
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // تشغيل الدالة لبناء الاختبار فور جاهزية الصفحة
+    window.onload = initQuiz;
+</script>
+
+</body>
+</html>
